@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+
+<!-- Stats -->
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="stat-number">{{ subscribers | selectattr('is_active') | list | length }}</div>
+    <div class="stat-label">Active subscribers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ total_packs }}</div>
+    <div class="stat-label">Weekly packs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ total_words }}</div>
+    <div class="stat-label">Total words</div>
+  </div>
+</div>
+
+<!-- Upload words -->
+<section class="admin-section">
+  <h3>Upload Word List</h3>
+  <p>CSV with columns: <code>word, definition, example, synonyms, antonyms</code></p>
+  <p>Synonyms and antonyms should be comma-separated inside the cell (quote the cell if needed).</p>
+  <a href="/static/sample_words.csv" class="btn-secondary" download>Download sample CSV</a>
+
+  <form action="/admin/upload?key={{ key }}" method="POST" enctype="multipart/form-data" class="upload-form">
+    <input type="hidden" name="key" value="{{ key }}">
+    <div class="field">
+      <label for="file">CSV file</label>
+      <input type="file" id="file" name="file" accept=".csv" required>
+    </div>
+    <div class="field">
+      <label>
+        <input type="checkbox" name="replace" value="true">
+        Replace all existing words (clear current list first)
+      </label>
+    </div>
+    <button type="submit" class="btn-primary">Upload Words</button>
+  </form>
+</section>
+
+<!-- Send emails -->
+<section class="admin-section">
+  <h3>Send Emails</h3>
+  <div class="action-row">
+    <form action="/admin/send-now?key={{ key }}" method="POST" style="display:inline;">
+      <input type="hidden" name="key" value="{{ key }}">
+      <button type="submit" class="btn-primary"
+              onclick="return confirm('Send the next pack to all {{ subscribers | selectattr(\'is_active\') | list | length }} active subscribers now?')">
+        Send This Week's Pack Now
+      </button>
+    </form>
+
+    <form action="/admin/send-test?key={{ key }}" method="POST" style="display:inline; margin-left:1rem;">
+      <input type="hidden" name="key" value="{{ key }}">
+      <input type="email" name="test_email" placeholder="test@example.com" required style="padding:0.5rem; border-radius:6px; border:1px solid #ccc;">
+      <button type="submit" class="btn-secondary">Send Test Email</button>
+    </form>
+  </div>
+</section>
+
+<!-- Preview packs -->
+{% if total_packs > 0 %}
+<section class="admin-section">
+  <h3>Preview Packs</h3>
+  <div class="pack-grid">
+    {% for n in range(1, total_packs + 1) %}
+      <a href="/preview/pack/{{ n }}" target="_blank" class="pack-link">Pack {{ n }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Subscribers -->
+<section class="admin-section">
+  <h3>Subscribers ({{ subscribers | length }})</h3>
+  {% if subscribers %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Subscribed</th>
+        <th>Packs sent</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in subscribers %}
+      <tr class="{{ 'inactive' if not s.is_active }}">
+        <td>{{ s.name or '—' }}</td>
+        <td>{{ s.email }}</td>
+        <td>{{ s.subscribed_at.strftime('%d %b %Y') }}</td>
+        <td>{{ s.packs_sent }}</td>
+        <td>{{ 'Active' if s.is_active else 'Unsubscribed' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No subscribers yet.</p>
+  {% endif %}
+</section>
+
+<!-- Recent email log -->
+{% if recent_logs %}
+<section class="admin-section">
+  <h3>Recent Email Log</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>Subscriber</th><th>Pack</th><th>Sent</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      {% for log in recent_logs %}
+      <tr>
+        <td>{{ subscriber_map[log.subscriber_id].email if log.subscriber_id in subscriber_map else '?' }}</td>
+        <td>{{ log.pack_number }}</td>
+        <td>{{ log.sent_at.strftime('%d %b %Y %H:%M') }}</td>
+        <td>{{ '✅' if log.success else '❌ ' + (log.error_message or '') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% endblock %}
