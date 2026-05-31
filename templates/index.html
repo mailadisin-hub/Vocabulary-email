@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}11+ Vocab Weekly – Subscribe{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <h1>Boost Your 11+ Vocabulary</h1>
+  <p class="lead">10 carefully chosen words — with definitions, examples, synonyms &amp; antonyms — delivered to your inbox every Monday.</p>
+  {% if total_packs > 0 %}
+    <p class="badge">{{ total_packs }} weeks of words ready to go</p>
+  {% endif %}
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <div class="feature-icon">📬</div>
+    <h3>Every Monday</h3>
+    <p>A fresh pack of 10 words lands in your inbox, ready for the week ahead.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📖</div>
+    <h3>Full Context</h3>
+    <p>Definition, example sentence, synonyms and antonyms — everything you need.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🎯</div>
+    <h3>11+ Focused</h3>
+    <p>Words hand-picked for 11+ exam preparation.</p>
+  </div>
+</section>
+
+<section class="subscribe-box">
+  <h2>Subscribe — it's free</h2>
+  <form action="/subscribe" method="POST" class="subscribe-form">
+    <div class="field">
+      <label for="name">Your name <span class="optional">(optional)</span></label>
+      <input type="text" id="name" name="name" placeholder="e.g. Emma" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="email">Email address <span class="req">*</span></label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+    </div>
+    <button type="submit" class="btn-primary">Start Learning →</button>
+  </form>
+  <p class="fine-print">No spam. Unsubscribe any time from any email.</p>
+</section>
+
+{% endblock %}

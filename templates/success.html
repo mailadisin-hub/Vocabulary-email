@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}You're subscribed!{% endblock %}
+{% block content %}
+<section class="hero" style="text-align:center; padding: 4rem 1rem;">
+  <div style="font-size:3rem;">🎉</div>
+  <h1>You're subscribed, {{ name }}!</h1>
+  <p class="lead">We'll send your first 10 words to <strong>{{ email }}</strong> this coming Monday.</p>
+  <p>Check your inbox every Monday morning for a new vocabulary pack.</p>
+  <a href="/" class="btn-primary" style="margin-top:1.5rem; display:inline-block;">Back to home</a>
+</section>
+{% endblock %}
